@@ -5,6 +5,8 @@ Slug: u-azazex-defend-your-weirdest-food-combo-in-one-line-410dd870
 
 Running this module writes the single defense line to entry.txt inside
 the directory the grader hands over (or $MAKEFUN_OUTPUT_DIR when set).
+The gate lives in validate(); check_gate() is the thin wrapper the
+entrypoint calls, kept so the v1 call shape still reads the same.
 """
 
 import os
@@ -14,7 +16,11 @@ MAX_LEN = 199
 OUT_DIR = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
 
 
-def check_gate(line):
+def render():
+    return DEFENSE
+
+
+def validate(line):
     """Mirror the competition gate: one line of UTF-8 text, 1-199 chars."""
     if type(line) is not str:
         raise ValueError("entry must be a string, got %s" % type(line).__name__)
@@ -30,8 +36,12 @@ def check_gate(line):
     return line
 
 
+def check_gate(line):
+    return validate(line)
+
+
 def main():
-    line = check_gate(DEFENSE)
+    line = check_gate(render())
     os.makedirs(OUT_DIR, exist_ok=True)
     target = os.path.join(OUT_DIR, "entry.txt")
     with open(target, "w", encoding="utf-8") as handle:
